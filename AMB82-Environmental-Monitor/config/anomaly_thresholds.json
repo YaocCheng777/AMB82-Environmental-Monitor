@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "thresholds": {
+    "temperature_low_c": 18.0,
+    "temperature_high_c": 30.0,
+    "humidity_low_pct": 40.0,
+    "humidity_high_pct": 70.0
+  }
+}

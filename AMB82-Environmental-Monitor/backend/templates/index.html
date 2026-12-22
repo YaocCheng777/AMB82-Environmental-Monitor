@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>AI 智慧室內環境監控系統</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#top" aria-label="環境監控首頁">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span class="brand-copy"><strong>環境感知</strong><small>AMBIENT INTELLIGENCE</small></span>
+      </a>
+      <div class="side-label">監控工作區</div>
+      <a class="nav-item active" href="#overview"><span class="nav-icon">◫</span>即時總覽</a>
+      <a class="nav-item" href="#trends"><span class="nav-icon">⌁</span>歷史趨勢</a>
+      <a class="nav-item" href="#intelligence"><span class="nav-icon">✳</span>智慧分析</a>
+      <div class="sidebar-bottom">
+        <div class="mini-device"><span class="device-dot"></span><div><small>監控設備</small><strong id="side-device">等待資料</strong></div></div>
+        <div class="side-footer">AMB82 · BME280<br>LOCAL SENSOR NETWORK</div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="top">
+      <header class="topbar">
+        <div class="breadcrumb">工作區 <span>/</span> <strong>環境總覽</strong></div>
+        <div class="topbar-right">
+          <span class="updated-label">最後更新 <b id="last-update">尚無資料</b></span>
+          <span id="connection-badge" class="connection-badge waiting"><i></i><span>等待資料</span></span>
+        </div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="page-heading" id="overview">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span>INDOOR CLIMATE / LIVE MONITOR</div>
+            <h1>AI 智慧室內環境監控系統</h1>
+            <p>即時掌握空間環境變化，讓每一筆感測數據清晰可見。</p>
+          </div>
+          <a class="download-button" href="/api/download"><span>↓</span>下載 CSV</a>
+        </section>
+
+        <section class="alert-banner hidden" id="stale-alert" role="status">
+          <span class="alert-icon">!</span><div><strong>資料更新中斷</strong><p>超過 10 秒未收到新資料；以下數值是最後一次接收紀錄，並非即時讀值。</p></div>
+        </section>
+        <section class="alert-banner error-banner hidden" id="read-error" role="status">
+          <span class="alert-icon">!</span><div><strong>資料檔讀取提醒</strong><p id="read-error-text"></p></div>
+        </section>
+
+        <section class="metric-grid" aria-label="最新環境數據">
+          <article class="metric-card temperature-card">
+            <div class="metric-top"><span class="metric-name">室內溫度</span><span class="metric-symbol">°C</span></div>
+            <div class="metric-reading"><span class="metric-value" id="temperature-value">—</span><span class="metric-unit">°C</span></div>
+            <div class="metric-foot"><span class="metric-indicator"></span><span>最後接收讀值</span><span class="metric-warning" id="temperature-warning"></span><span class="metric-age" id="temperature-age">等待資料</span></div>
+            <div class="metric-orbit orbit-orange"></div>
+          </article>
+          <article class="metric-card humidity-card">
+            <div class="metric-top"><span class="metric-name">相對濕度</span><span class="metric-symbol">%</span></div>
+            <div class="metric-reading"><span class="metric-value" id="humidity-value">—</span><span class="metric-unit">%RH</span></div>
+            <div class="metric-foot"><span class="metric-indicator"></span><span>最後接收讀值</span><span class="metric-warning" id="humidity-warning"></span><span class="metric-age" id="humidity-age">等待資料</span></div>
+            <div class="metric-orbit orbit-blue"></div>
+          </article>
+          <article class="metric-card pressure-card">
+            <div class="metric-top"><span class="metric-name">大氣壓力</span><span class="metric-symbol">⌁</span></div>
+            <div class="metric-reading"><span class="metric-value" id="pressure-value">—</span><span class="metric-unit">hPa</span></div>
+            <div class="metric-foot"><span class="metric-indicator"></span><span>最後接收讀值</span><span class="metric-age" id="pressure-age">等待資料</span></div>
+            <div class="metric-orbit orbit-green"></div>
+          </article>
+        </section>
+
+        <section class="section-heading" id="trends">
+          <div><div class="section-kicker">DATA EXPLORER</div><h2>環境趨勢</h2></div>
+          <div class="range-switch" role="group" aria-label="歷史時間範圍">
+            <button data-range="1m">1 分鐘</button><button data-range="5m">5 分鐘</button>
+            <button data-range="15m">15 分鐘</button><button data-range="1h" class="selected">1 小時</button><button data-range="24h">24 小時</button>
+          </div>
+        </section>
+
+        <section class="chart-grid" aria-label="環境歷史曲線">
+          <article class="chart-card"><div class="chart-heading"><div><span class="chart-dot orange"></span><h3>溫度</h3></div><span class="chart-unit">°C</span></div><div class="chart-wrap"><canvas id="temperature-chart" aria-label="溫度歷史曲線"></canvas><div class="chart-empty hidden">此時間範圍尚無資料</div></div><div class="stat-row" id="temperature-stats"></div></article>
+          <article class="chart-card"><div class="chart-heading"><div><span class="chart-dot blue"></span><h3>相對濕度</h3></div><span class="chart-unit">%RH</span></div><div class="chart-wrap"><canvas id="humidity-chart" aria-label="濕度歷史曲線"></canvas><div class="chart-empty hidden">此時間範圍尚無資料</div></div><div class="stat-row" id="humidity-stats"></div></article>
+          <article class="chart-card"><div class="chart-heading"><div><span class="chart-dot green"></span><h3>大氣壓力</h3></div><span class="chart-unit">hPa</span></div><div class="chart-wrap"><canvas id="pressure-chart" aria-label="氣壓歷史曲線"></canvas><div class="chart-empty hidden">此時間範圍尚無資料</div></div><div class="stat-row" id="pressure-stats"></div></article>
+        </section>
+
+        <section class="lower-grid" id="intelligence">
+          <article class="info-card device-card"><div class="info-card-heading"><div><div class="section-kicker">DEVICE</div><h2>設備狀態</h2></div><span class="device-outline">▣</span></div>
+            <div class="device-details"><div><span>設備 ID</span><strong id="device-id">—</strong></div><div><span>累積接收筆數</span><strong id="received-count">0</strong></div><div><span>資料時間</span><strong id="device-updated">尚無資料</strong></div><div><span>連線判定</span><strong id="device-status">等待資料</strong></div></div>
+          </article>
+          <article class="info-card ai-card"><div class="info-card-heading"><div><div class="section-kicker">THRESHOLD MONITOR</div><h2>環境異常偵測</h2></div><button id="threshold-toggle" class="threshold-toggle" type="button" aria-expanded="false">設定門檻</button></div>
+            <form id="threshold-form" class="threshold-form hidden">
+              <label>溫度下限 °C<input name="temperature_low_c" type="number" step="0.1" min="-40" max="85" required></label>
+              <label>溫度上限 °C<input name="temperature_high_c" type="number" step="0.1" min="-40" max="85" required></label>
+              <label>濕度下限 %RH<input name="humidity_low_pct" type="number" step="0.1" min="0" max="100" required></label>
+              <label>濕度上限 %RH<input name="humidity_high_pct" type="number" step="0.1" min="0" max="100" required></label>
+              <button class="threshold-save" type="submit">儲存設定</button><span id="threshold-feedback" role="status"></span>
+            </form>
+            <div class="anomaly-summary">
+              <div class="anomaly-main"><span>目前狀態</span><strong id="anomaly-label">等待資料</strong><span id="anomaly-message">等待有效感測資料</span></div>
+              <div class="anomaly-details"><span>異常原因</span><strong id="anomaly-types">—</strong></div>
+              <div class="anomaly-details"><span>異常開始時間</span><strong id="anomaly-start">—</strong></div>
+            </div>
+            <div class="anomaly-context"><div><span>目前判斷門檻</span><p id="active-thresholds">溫度 18.0–30.0°C · 濕度 40.0–70.0%RH</p></div><div><span>連續確認</span><p id="confirmation-status">需連續 3 筆</p></div></div>
+            <div class="event-heading"><strong>異常事件歷史</strong><span id="anomaly-event-count">0 筆</span></div>
+            <div id="anomaly-events" class="anomaly-events"><p class="no-events">目前沒有異常事件。</p></div>
+            <section class="llm-advisor agent-placeholder" aria-labelledby="llm-heading">
+              <div class="llm-heading"><div><div class="section-kicker">LOCAL OLLAMA · ON DEMAND</div><h3 id="llm-heading">AI 智慧家電建議</h3></div><button id="llm-analyze-button" class="llm-button" type="button">產生 AI 建議</button></div>
+              <p id="llm-status" class="llm-status" role="status">正在檢查本機 Ollama 狀態…</p>
+              <p id="llm-feedback" class="llm-feedback" role="status"></p>
+              <div id="llm-result" class="llm-result">
+                <p id="llm-empty" class="llm-empty">尚未產生建議。按下按鈕後，才會依目前的真實感測資料進行分析。</p>
+                <div id="llm-sections" class="llm-sections hidden">
+                  <div><span>目前環境狀態</span><p id="llm-environment-state"></p></div>
+                  <div><span>建議開啟的設備</span><p id="llm-devices"></p></div>
+                  <div><span>建議設定值</span><p id="llm-settings"></p></div>
+                  <div><span>建議運轉時間</span><p id="llm-duration"></p></div>
+                  <div><span>後續處理方式</span><p id="llm-follow-up"></p></div>
+                </div>
+                <div id="llm-metadata" class="llm-metadata hidden"><span>分析時間 <b id="llm-analysis-time"></b></span><span>感測資料時間 <b id="llm-sensor-time"></b></span><span>模型 <b id="llm-model"></b></span></div>
+              </div>
+            </section>
+          </article>
+        </section>
+        <footer class="page-footer"><span>資料來源：AMB82-MINI · BME280</span><span>儀表板每 2 秒更新 · 以 CSV 接收紀錄為準</span></footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
