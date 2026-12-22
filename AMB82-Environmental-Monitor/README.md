@@ -192,11 +192,6 @@ python -m unittest discover -s tests -v
 - 儀表板與 Broker 預設為本機/區域網路開發設定，不包含登入驗證、TLS、雲端部署、遠端家電控制、LLM 對話或 AI 異常分類。
 - 新 clone 若尚無 CSV，Dashboard 顯示等待資料；測試所用 broker/資料不會自動生成正式讀值。
 
-## 完整手冊與展示影片
-
-- [完整使用手冊](docs/USER_MANUAL.md)
-- 展示影片：待補（課程成果影片 URL：`<YOUR_DEMO_VIDEO_URL>`）
-
 ## 參考文件
 
 - [Arduino IDE 安裝](https://www.arduino.cc/en/software)
